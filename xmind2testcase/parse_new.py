@@ -126,13 +126,18 @@ class ParseNew(ParseXmind):
                 if cur_attached_step_topic.is_teststep:
                     has_step = True
                     break
-            for attached_topic in testcase_attached_topics:
+            # 使用元组(索引, 主题, 原始主题字典)来保持原始顺序
+            # 完全按照XMind文件中的原始顺序，不依赖标题中的数字
+            step_topics_with_index = []
+            for index, attached_topic in enumerate(testcase_attached_topics):
                 cur_attached_step_topic = AttachedTopicAttribute(attached_topic)
                 if cur_attached_step_topic.is_expect_result:
                     attached_expect_result_topics.append(cur_attached_step_topic)
                     raw_attached_expect_result_topics.append(attached_topic)
                 elif cur_attached_step_topic.is_teststep:
-                    attached_step_topics.append(cur_attached_step_topic)
+                    # 记录执行步骤及其在原始列表中的索引位置
+                    # 完全按照XMind文件中的原始顺序，索引就是排序依据
+                    step_topics_with_index.append((index, cur_attached_step_topic, attached_topic))
                 else:
                     # 如果不存在执行步骤，则默认按为预期结果
                     cur_attached_step_topic.is_expect_result = True
@@ -140,6 +145,18 @@ class ParseNew(ParseXmind):
                     attached_topic['labels'] = [const.EXPECT_RESULT_TAG]
                     raw_attached_expect_result_topics.append(attached_topic)
 
+            # 按照原始索引位置排序，确保执行步骤顺序与XMind文件中的顺序一致
+            # 这是最可靠的方式，因为XMind文件中的顺序就是用户期望的顺序
+            step_topics_with_index.sort(key=lambda x: x[0])
+            
+            # 添加调试日志，记录排序前后的顺序
+            logging.debug('Step topics (sorted by original index in XMind file):')
+            for idx, item in enumerate(step_topics_with_index):
+                orig_index, topic, orig = item
+                logging.debug('  Position: %d, Original Index: %d, Title: %s', 
+                            idx, orig_index, topic.title)
+            
+            attached_step_topics = [topic for _, topic, _ in step_topics_with_index]
 
             if not has_step:
                 attached_step_topics.append(AttachedTopicAttribute(
@@ -156,6 +173,16 @@ class ParseNew(ParseXmind):
                 test_step = self.parse_a_test_step(cur_attached_step_topic)
                 test_step.step_number = step_num
                 steps.append(test_step)
+            
+            # 确保步骤按照step_number排序（双重保险）
+            # 使用稳定的排序，确保相同step_number的步骤保持原有顺序
+            steps.sort(key=lambda x: (x.step_number if x.step_number else 999999, id(x)))
+            
+            # 添加调试日志
+            logging.debug('Final steps order after all sorting:')
+            for idx, step in enumerate(steps):
+                logging.debug('  Step %d: step_number=%s, actions=%s', 
+                            idx, step.step_number, step.actions[:50] if step.actions else '')
 
         else:
             for attached_topic in testcase_attached_topics:

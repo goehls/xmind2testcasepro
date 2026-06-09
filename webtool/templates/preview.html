@@ -1,30 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>{{ name }} | Xmind2TestCase Preview</title>
-    <link rel="shortcut icon" href="{{ url_for('static',filename='favicon.ico') }}" type="image/x-icon"/>
+    <link rel="shortcut icon" href="{{ url_for('static',filename='favicon.ico') }}" type="image/x-icon" />
     <link rel="stylesheet" type="text/css" media="all" href="{{ url_for('static',filename='css/pure-min.css') }}">
     <link rel="stylesheet" type="text/css" media="all" href="{{ url_for('static',filename='css/custom.css') }}">
 </head>
+
 <body>
-<div class="header">
-    <h1>{{ name }} - Preview</h1>
-    <h2>TestSuites: {{ suite_count }} / TestCases: {{ suite | length }}
-        / <a href="{{ url_for("download_zentao_file",filename= name) }}">Get Zentao CSV</a>
-        / <a href="{{ url_for("download_testlink_file",filename= name) }}">Get TestLink XML</a>
-        / <a href="{{ url_for("index") }}">Go Back</a></h2>
-</div>
-<table class="pure-table tests-table">
-    <thead>
-    <tr>
-        <th width="5%">#</th>
-        <th width="5%">Suite</th>
-        <th width="10%">Category</th>
-        <th width="10%">Title</th>
-        <th width="10%">PreConditions</th>
-        <th width=10%">Attributes</th>
-        <th width="40%">Steps</th>
+    <div class="header">
+        <h1>{{ name }} - Preview</h1>
+        <h2>TestSuites: {{ suite_count }} / TestCases: {{ suite | length }} / <a href="{{ url_for(" download_zentao_file ",filename= name) }}">Get Zentao CSV</a> / <a href="{{ url_for(" download_testlink_file ",filename= name) }}">Get TestLink XML</a> /
+            <a href="{{ url_for(" index ") }}">Go Back</a>
+        </h2>
+
+        <div class="display-options">
+            <label class="option-label">
+            <input type="checkbox" id="showNumbersCheckbox" checked>
+            <span>显示测试步骤和预期结果序号</span>
+        </label>
+        </div>
+    </div>
+    <table class="pure-table tests-table" id="myTable">
+        <thead>
+            <tr>
+                <th width="5%">#</th>
+                <th width="5%">Suite</th>
+                <th width="10%">Category</th>
+                <th width="10%">Title</th>
+                <th width="10%">PreConditions</th>
+                <th width=10% ">Attributes</th>
+        <th width="40% ">Steps</th>
     </tr>
     </thead>
     <tbody>
@@ -34,27 +42,27 @@
             <td>{{ test.suite }}</td>
             <td>{{ test.category | replace('\n','<br>') |safe }}</td>
 
-            <td {% if test.name|length>100 %}class="long-name" {% endif %}>{{ test.name }}
+            <td {% if test.name|length>100 %}class="long-name " {% endif %}>{{ test.name }}
                 {% if test.name|length>100 %}
-                    <span class="long-name-info">Warn: test name might be too long: {{ test.name|length }}!</span>
+                    <span class="long-name-info ">Warn: test name might be too long: {{ test.name|length }}!</span>
                 {% endif %}
             </td>
             <td>{{ test.preconditions | replace('\n','<br>') |safe }}</td>
             <td>
-                <div class="tag-success tooltip">
+                <div class="tag-success tooltip ">
                     Priority {{ test.importance }}
-                    <span class="tooltiptext">Priority {{ test.importance }} </span>
+                    <span class="tooltiptext ">Priority {{ test.importance }} </span>
                 </div>
                 {% if test.preconditions %}
-                    <div class="pure-button tag-info tooltip">PreCond.
-                        <p class="tooltiptext">
+                    <div class="pure-button tag-info tooltip ">PreCond.
+                        <p class="tooltiptext ">
                             <b>Preconditions:</b> <br>
                             {{ test.preconditions | replace('\n','<br>') |safe }}
                         </p></div>
                 {% endif %}
                 {% if test.summary %}
-                    <div class="pure-button tag-warn tooltip">Summary
-                        <p class="tooltiptext">
+                    <div class="pure-button tag-warn tooltip ">Summary
+                        <p class="tooltiptext ">
                             <b>Summary:</b> <br>
                             {{ test.summary | replace('\n','<br>') |safe }}
                         </p></div>
@@ -80,10 +88,69 @@
     {% endfor %}
     </tbody>
 </table>
-<div class="footer">
-    <a href="{{ url_for('static', filename='guide/index.html') }}" target="_blank">User Guide</a> |
-    <a href="https://github.com/zhuifengshen/xmind2testcase/issues/new" target="_blank">Report Issue</a> |
-    Powered by <a href="https://github.com/zhuifengshen/xmind2testcase" target="_blank">XMind2TestCase</a>
+<div class="footer ">
+    <a href="{{ url_for( 'static', filename='guide/index.html' ) }} " target="_blank ">User Guide</a> |
+    <a href="https://github.com/zhuifengshen/xmind2testcase/issues/new " target="_blank ">Report Issue</a> |
+    Powered by <a href="https://github.com/zhuifengshen/xmind2testcase " target="_blank ">XMind2TestCase</a>
 </div>
+
+<style>
+    /* 显示选项样式 */
+    .display-options {
+        margin: 15px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border: 1px solid #eee;
+    }
+    
+    .option-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #333;
+    }
+    
+    .option-label input[type="checkbox "] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #3498db;
+    }
+    
+    .option-label span {
+        user-select: none;
+    }
+    
+    /* 隐藏序号的样式 */
+    table.hide-numbers ol,
+    table.hide-numbers ul {
+        list-style-type: none;
+        padding-left: 0;
+    }
+    
+    table.hide-numbers ol li::before,
+    table.hide-numbers ul li::before {
+        content: none;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const showNumbersCheckbox = document.getElementById('showNumbersCheckbox');
+        const table = document.getElementById('myTable');
+        
+        showNumbersCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                table.classList.remove('hide-numbers');
+            } else {
+                table.classList.add('hide-numbers');
+            }
+        });
+    });
+</script>
+
 </body>
 </html>

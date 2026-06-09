@@ -299,7 +299,35 @@ def preview_file_v2(filename):
 
         category = testcase['category'].replace('<b>', '').replace('</b>', '').replace('<font color="red">',
                                                                                        '').replace('</font>', '')
-        testcase['name'] = f"{category}>>{case_name}"
+        if category !='':
+            testcase['name'] = f"{category}>>{case_name}"
+        # 确保步骤按照step_number排序
+        if testcase.get('steps'):
+            # 添加调试日志
+            logging.info('Steps before sorting for testcase: %s', testcase.get('name'))
+            for idx, step in enumerate(testcase['steps']):
+                logging.info('  Step %d: step_number=%s, actions=%s', 
+                            idx, step.get('step_number'), step.get('actions', '')[:50])
+            
+            # 按照step_number排序，确保顺序正确
+            # 使用稳定的排序，处理step_number为None或缺失的情况
+            def get_step_sort_key(step):
+                step_num = step.get('step_number')
+                if step_num is None:
+                    return 999999
+                try:
+                    return int(step_num)
+                except (ValueError, TypeError):
+                    return 999999
+            
+            testcase['steps'].sort(key=get_step_sort_key)
+            
+            # 添加调试日志
+            logging.info('Steps after sorting:')
+            for idx, step in enumerate(testcase['steps']):
+                logging.info('  Step %d: step_number=%s, actions=%s', 
+                            idx, step.get('step_number'), step.get('actions', '')[:50])
+        
         for step in testcase['steps']:
             expectedresults = step['expectedresults']
             expectedresults_v2 = " && ".join(expectedresults)
