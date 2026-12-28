@@ -2,38 +2,39 @@
 # _*_ coding:utf-8 _*_
 import logging
 import sys
-from xmind2testcase.zentao import xmind_to_zentao_csv_file
-from xmind2testcase.testlink import xmind_to_testlink_xml_file
-from xmind2testcase.utils import get_absolute_path
-from xmind2testcase.services import gen_testcase_to_json_file
-from webtool.application import launch
-
-logging.basicConfig(level=logging.INFO,
-                    format='%(asctime)s  %(name)s  %(levelname)s  [%(module)s - %(funcName)s]: %(message)s',
-                    datefmt='%Y/%m/%d %H:%M:%S')
 
 using_doc = """
-    Xmind2Testcase is a tool to parse xmind file into testcase file, which will help you generate a testlink recognized
-    xml file or a zentao recognized cvs file, then you can import it into testlink or zentao.
-    
+    Xmind2TestcasePro is a tool to parse xmind file into testcase file, which will help you generate a testlink recognized
+    xml file or a zentao recognized csv file, then you can import it into testlink or zentao.
+
     Usage:
-     xmind2testcase [path_to_xmind_file] [-csv] [-xml] [-json]
-     xmind2testcase [webtool] [port_num]
-    
+     xmind2testcasepro [path_to_xmind_file] [-csv] [-xml] [-json]
+     xmind2testcasepro [webtool] [port_num]
+     (Also supports compatible alias `xmind2testcase` and `python -m xmind2testcasepro`.)
+
     Example:
-     xmind2testcase /path/to/testcase.xmind        => output testcase.csv、testcase.xml、testcase.json
-     xmind2testcase /path/to/testcase.xmind -csv   => output testcase.csv
-     xmind2testcase /path/to/testcase.xmind -xml   => output testcase.xml
-     xmind2testcase /path/to/testcase.xmind -json  => output testcase.json
-     xmind2testcase webtool                        => launch the web testcase conversion tool locally: 127.0.0.1:5001
-     xmind2testcase webtool 8000                   => launch the web testcase conversion tool locally: 127.0.0.1:8000
+     xmind2testcasepro /path/to/testcase.xmind        => output testcase.csv、testcase.xml、testcase.json
+     xmind2testcasepro /path/to/testcase.xmind -csv   => output testcase.csv
+     xmind2testcasepro /path/to/testcase.xmind -xml   => output testcase.xml
+     xmind2testcasepro /path/to/testcase.xmind -json  => output testcase.json
+     xmind2testcasepro webtool                        => launch the web testcase conversion tool locally: 127.0.0.1:5001
+     xmind2testcasepro webtool 8000                   => launch the web testcase conversion tool locally: 127.0.0.1:8000
     """
 
 
 def cli_main():
     if len(sys.argv) > 1 and sys.argv[1].endswith('.xmind'):
+        # 延迟导入转换与解析依赖，避免查看帮助信息时触发无关模块加载
+        from xmind2testcase.zentao import xmind_to_zentao_csv_file
+        from xmind2testcase.testlink import xmind_to_testlink_xml_file
+        from xmind2testcase.utils import get_absolute_path
+        from xmind2testcase.services import gen_testcase_to_json_file
+
         xmind_file = sys.argv[1]
         xmind_file = get_absolute_path(xmind_file)
+        logging.basicConfig(level=logging.INFO,
+                            format='%(asctime)s  %(name)s  %(levelname)s  [%(module)s - %(funcName)s]: %(message)s',
+                            datefmt='%Y/%m/%d %H:%M:%S')
         logging.info('Start to convert XMind file: %s', xmind_file)
 
         if len(sys.argv) == 3 and sys.argv[2] == '-json':
@@ -57,6 +58,9 @@ def cli_main():
                          testlink_xml_file,
                          zentao_csv_file)
     elif len(sys.argv) > 1 and sys.argv[1] == 'webtool':
+        # 延迟导入 webtool，避免导入副作用（创建 running.log、污染日志配置及强依赖 Flask/Arrow）影响命令行使用
+        from webtool.application import launch
+
         if len(sys.argv) == 3:
             try:
                 port = int(sys.argv[2])
